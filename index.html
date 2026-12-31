@@ -96,7 +96,15 @@ section{padding:70px 0;}
 .fw{background:var(--lt);border-radius:16px;padding:36px;box-shadow:0 2px 20px rgba(0,0,0,.06);}
 .fsub{margin-top:10px;background:var(--red);color:var(--wh);padding:14px 36px;border-radius:8px;font-size:15px;font-weight:700;border:none;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:all .2s;}
 .fsub:hover{background:var(--red2);transform:translateY(-1px);}
-.smsg{display:none;text-align:center;padding:20px;background:#d1fae5;border-radius:10px;color:#065f46;font-weight:600;margin-bottom:14px;}
+.smsg{display:none;text-align:left;padding:16px;background:#fff7ed;border:1px solid #fdba74;border-radius:10px;color:#7c2d12;font-weight:600;margin-bottom:14px;}
+.smsg .draft-actions,#cb-success .draft-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.smsg .draft-actions a,#cb-success .draft-actions a{display:inline-flex;align-items:center;justify-content:center;flex:1 1 135px;padding:10px 12px;border-radius:8px;background:#166534;color:white;text-decoration:none;font-size:13px;font-weight:700;line-height:1.35;text-align:center}
+.smsg .draft-actions a:last-child,#cb-success .draft-actions a:last-child{background:#334155}
+.draft-help{font-size:13px;line-height:1.5;color:#475569;margin:6px 0 12px}
+.quick-contact{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:16px 0 22px}
+.quick-contact a{display:inline-flex;align-items:center;gap:8px;background:#166534;color:white;padding:11px 16px;border-radius:8px;text-decoration:none;font-weight:700}
+.quick-contact a:last-child{background:#334155}
+.quick-contact a:focus-visible,.draft-actions a:focus-visible{outline:3px solid #f59e0b;outline-offset:3px}
 .smsg i{font-size:36px;display:block;margin-bottom:10px;}
 .why{background:var(--blk);color:var(--wh);}
 .why .sh h2{color:var(--wh);}.why .sh p{color:#888;}
@@ -885,10 +893,11 @@ footer{background:#0a0a0a;color:#888;}
           trackEvent('whatsapp_click', 'contact', 'whatsapp', 1);
         });
       });
-      // Form gönderimi
-      document.querySelectorAll('form').forEach(function(form) {
-        form.addEventListener('submit', function() {
-          trackEvent('form_submit', 'lead', form.id || 'form', 1);
+      // Form hazırlama ve gönderim tıklamaları, gerçek alınan talep değildir.
+      document.querySelectorAll('form[data-draft-status]').forEach(function(form) {
+        form.addEventListener('input', function() {
+          const status = document.getElementById(form.dataset.draftStatus);
+          if (status) { status.style.display = 'none'; status.replaceChildren(); }
         });
       });
     });
@@ -1070,14 +1079,15 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 </section>
 <section class="ord" id="siparis">
 <div class="c">
-<div class="sh"><div class="stag">Hızlı İşlem</div><h2>Online Sipariş &amp; Teklif</h2><p>Formu doldurun, ekibimiz en kısa sürede sizinle iletişime geçsin.</p></div>
+<div class="sh"><div class="stag">Hızlı İşlem</div><h2>Online Sipariş &amp; Teklif</h2><p>Ürün ve miktar bilgilerinizi paylaşın; sipariş veya fiyat teklifinizi satış ekibimizle görüşün.</p></div>
+<div class="quick-contact"><a href="https://wa.me/905405163636?text=Merhaba%2C%20Yap%C4%B1g%C3%BC%C3%A7%20Beton%20%C3%BCr%C3%BCnleri%20i%C3%A7in%20teklif%20almak%20istiyorum." target="_blank" rel="noopener noreferrer"><i class="fab fa-whatsapp" aria-hidden="true"></i> WhatsApp ile hızlı teklif</a><a href="tel:+905323746945"><i class="fas fa-phone" aria-hidden="true"></i> Satış ekibini ara</a></div>
 <div class="fw">
 <div class="ftabs">
 <button class="ftab active" onclick="switchTab('ot','qt',this)"><i class="fas fa-shopping-cart"></i> Online Sipariş</button>
 <button class="ftab" onclick="switchTab('qt','ot',this)"><i class="fas fa-file-invoice"></i> Teklif İste</button>
 </div>
 <div class="fp active" id="ot">
-<form onsubmit="submitForm(event,'os')">
+<form data-draft-status="os" onsubmit="submitForm(event,'os')">
 <div class="fg">
 <div class="fgr"><label>Ad Soyad *</label><input placeholder="Adınız ve soyadınız" required="" type="text"/></div>
 <div class="fgr"><label>Firma Adı</label><input placeholder="Firma adı (varsa)" type="text"/></div>
@@ -1098,12 +1108,13 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <div class="fgr"><label>Teslimat Tarihi</label><input type="date"/></div>
 <div class="fgr full"><label>Notlar</label><textarea placeholder="Ürün özellikleri, boyutlar, renk tercihi, özel istekler..."></textarea></div>
 </div>
-<div class="smsg" id="os"><i class="fas fa-check-circle"></i>Siparişiniz alındı! Ekibimiz en kısa sürede sizinle iletişime geçecektir.</div>
-<button class="fsub" type="submit"><i class="fas fa-paper-plane"></i> Siparişi Gönder</button>
+<p class="draft-help">Talebiniz hazırlandıktan sonra WhatsApp veya e-posta uygulamanızda gönderin. Gönderim tamamlanana kadar talep bize ulaşmış sayılmaz.</p>
+<div class="smsg" id="os" role="status" aria-live="polite"></div>
+<button class="fsub" type="submit"><i class="fas fa-paper-plane"></i> Sipariş Talebini Hazırla</button>
 </form>
 </div>
 <div class="fp" id="qt">
-<form onsubmit="submitForm(event,'qs')">
+<form data-draft-status="qs" onsubmit="submitForm(event,'qs')">
 <div class="fg">
 <div class="fgr"><label>Ad Soyad *</label><input placeholder="Adınız ve soyadınız" required="" type="text"/></div>
 <div class="fgr"><label>Firma Adı</label><input placeholder="Firma adı (varsa)" type="text"/></div>
@@ -1114,8 +1125,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <div class="fgr full"><label>Proje Açıklaması *</label><textarea placeholder="Ürün türleri, miktarlar, özel gereksinimler..." required=""></textarea></div>
 <div class="fgr full"><label>Proje Konumu</label><input placeholder="Şehir / İlçe" type="text"/></div>
 </div>
-<div class="smsg" id="qs"><i class="fas fa-check-circle"></i>Teklif talebiniz alındı! 24 saat içinde size dönüş yapacağız.</div>
-<button class="fsub" type="submit"><i class="fas fa-file-invoice-dollar"></i> Teklif Talep Et</button>
+<p class="draft-help">Talebiniz hazırlandıktan sonra WhatsApp veya e-posta uygulamanızda gönderin. Gönderim tamamlanana kadar talep bize ulaşmış sayılmaz.</p>
+<div class="smsg" id="qs" role="status" aria-live="polite"></div>
+<button class="fsub" type="submit"><i class="fas fa-file-invoice-dollar"></i> Teklif Talebini Hazırla</button>
 </form>
 </div>
 </div>
@@ -1249,13 +1261,14 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <div style="max-width:600px;margin:0 auto">
 <div class="cfb">
 <h3><i class="fas fa-paper-plane" style="color:var(--red);margin-right:8px"></i>Mesaj Gönderin</h3>
-<form onsubmit="submitForm(event,'cs')">
+<form data-draft-status="cs" onsubmit="submitForm(event,'cs')">
 <div class="fgr" style="margin-bottom:14px"><label>Ad Soyad *</label><input placeholder="Adınız" required="" type="text"/></div>
 <div class="fgr" style="margin-bottom:14px"><label>Telefon *</label><input placeholder="05XX XXX XX XX" required="" type="tel"/></div>
 <div class="fgr" style="margin-bottom:14px"><label>E-posta</label><input placeholder="ornek@email.com" type="email"/></div>
 <div class="fgr" style="margin-bottom:14px"><label>Mesajınız *</label><textarea placeholder="Mesajınızı yazın..." required=""></textarea></div>
-<div class="smsg" id="cs"><i class="fas fa-check-circle"></i>Mesajınız iletildi! En kısa sürede dönüş yapacağız.</div>
-<button class="fsub" style="width:100%;justify-content:center" type="submit"><i class="fas fa-paper-plane"></i> Gönder</button>
+<p class="draft-help">Talebiniz hazırlandıktan sonra WhatsApp veya e-posta uygulamanızda gönderin. Gönderim tamamlanana kadar talep bize ulaşmış sayılmaz.</p>
+<div class="smsg" id="cs" role="status" aria-live="polite"></div>
+<button class="fsub" style="width:100%;justify-content:center" type="submit"><i class="fas fa-paper-plane"></i> Mesajı Hazırla</button>
 </form>
 </div>
 </div>
@@ -1513,7 +1526,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <button class="mc" onclick="closeModal('order')"><i class="fas fa-times"></i></button>
 <h2><i class="fas fa-shopping-cart" style="color:var(--red);margin-right:8px"></i>Online Sipariş</h2>
 <p class="sub">Formu doldurun, ekibimiz en kısa sürede sizinle iletişime geçsin.</p>
-<form onsubmit="submitForm(event,'mos')">
+<form data-draft-status="mos" onsubmit="submitForm(event,'mos')">
 <div class="fgr" style="margin-bottom:12px"><label>Ad Soyad *</label><input placeholder="Adınız ve soyadınız" required="" type="text"/></div>
 <div class="fgr" style="margin-bottom:12px"><label>Telefon *</label><input placeholder="05XX XXX XX XX" required="" type="tel"/></div>
 <div class="fgr" style="margin-bottom:12px"><label>Ürün *</label>
@@ -1525,8 +1538,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <optgroup label="Doğal Taşlar"><option>Bazalt Plak Taş</option><option>Bazalt Küp Taş</option></optgroup>
 </select></div>
 <div class="fgr" style="margin-bottom:12px"><label>Miktar / Notlar</label><textarea placeholder="Miktar, boyut, renk tercihi, özel istekler..." style="min-height:80px"></textarea></div>
-<div class="smsg" id="mos"><i class="fas fa-check-circle"></i>Siparişiniz alındı! En kısa sürede dönüş yapacağız.</div>
-<button class="fsub" style="width:100%;justify-content:center" type="submit"><i class="fas fa-paper-plane"></i> Siparişi Gönder</button>
+<p class="draft-help">Talebiniz hazırlandıktan sonra WhatsApp veya e-posta uygulamanızda gönderin. Gönderim tamamlanana kadar talep bize ulaşmış sayılmaz.</p>
+<div class="smsg" id="mos" role="status" aria-live="polite"></div>
+<button class="fsub" style="width:100%;justify-content:center" type="submit"><i class="fas fa-paper-plane"></i> Sipariş Talebini Hazırla</button>
 </form>
 </div>
 </div>
@@ -1535,13 +1549,14 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <button class="mc" onclick="closeModal('quote')"><i class="fas fa-times"></i></button>
 <h2><i class="fas fa-file-invoice-dollar" style="color:var(--red);margin-right:8px"></i>Teklif İste</h2>
 <p class="sub">Projenizi anlatın, size özel fiyat teklifi hazırlayalım.</p>
-<form onsubmit="submitForm(event,'mqs')">
+<form data-draft-status="mqs" onsubmit="submitForm(event,'mqs')">
 <div class="fgr" style="margin-bottom:12px"><label>Ad Soyad *</label><input placeholder="Adınız ve soyadınız" required="" type="text"/></div>
 <div class="fgr" style="margin-bottom:12px"><label>Telefon *</label><input placeholder="05XX XXX XX XX" required="" type="tel"/></div>
 <div class="fgr" style="margin-bottom:12px"><label>E-posta *</label><input placeholder="ornek@email.com" required="" type="email"/></div>
 <div class="fgr" style="margin-bottom:12px"><label>Proje Açıklaması *</label><textarea placeholder="Ürün türleri, miktarlar, proje detayları..." required="" style="min-height:100px"></textarea></div>
-<div class="smsg" id="mqs"><i class="fas fa-check-circle"></i>Teklif talebiniz alındı! 24 saat içinde dönüş yapacağız.</div>
-<button class="fsub" style="width:100%;justify-content:center" type="submit"><i class="fas fa-file-invoice-dollar"></i> Teklif Talep Et</button>
+<p class="draft-help">Talebiniz hazırlandıktan sonra WhatsApp veya e-posta uygulamanızda gönderin. Gönderim tamamlanana kadar talep bize ulaşmış sayılmaz.</p>
+<div class="smsg" id="mqs" role="status" aria-live="polite"></div>
+<button class="fsub" style="width:100%;justify-content:center" type="submit"><i class="fas fa-file-invoice-dollar"></i> Teklif Talebini Hazırla</button>
 </form>
 </div>
 </div>
@@ -1751,12 +1766,7 @@ function closeCallback() {
 }
 function submitCallback(e) {
   e.preventDefault();
-  const s = document.getElementById('cb-success');
-  s.style.display='block';
-  e.target.reset();
-  const body = 'Geri Arama Talebi - ' + new Date().toLocaleString('tr-TR');
-  window.open('mailto:trgokmenyilmaz@hotmail.com?subject=Geri Arama Talebi&body='+encodeURIComponent(body),'_blank');
-  setTimeout(() => { s.style.display='none'; closeCallback(); }, 3000);
+  prepareRequestDraft(e.target, 'cb-success', 'Geri arama talebi');
 }
 document.querySelectorAll('.modal-overlay').forEach(o => {
   o.addEventListener('click', function(e) {
@@ -1793,19 +1803,52 @@ function switchTab(showId,hideId,btn){
 function openModal(type){document.getElementById('modal-'+type).classList.add('open');document.body.style.overflow='hidden';}
 function closeModal(type){document.getElementById('modal-'+type).classList.remove('open');document.body.style.overflow='';}
 document.querySelectorAll('.mo').forEach(o=>{o.addEventListener('click',function(e){if(e.target===this){this.classList.remove('open');document.body.style.overflow='';}});});
+function draftDetails(form) {
+  return Array.from(form.querySelectorAll('input,select,textarea')).filter(control =>
+    !control.disabled && control.value.trim() &&
+    !['hidden','submit','reset','button','password','file'].includes(control.type) &&
+    (!['radio','checkbox'].includes(control.type) || control.checked)
+  ).map(control => {
+    const label = control.parentElement.querySelector('label')?.textContent.trim().replace(/\s*\*$/, '') ||
+      control.name || control.placeholder || 'Bilgi';
+    return label + ': ' + control.value.trim();
+  });
+}
+function prepareRequestDraft(form, id, kind) {
+  const status = document.getElementById(id);
+  if (!status || !form.reportValidity()) return;
+  const subject = 'Yapıgüç Beton - ' + kind;
+  const body = [subject, ...draftDetails(form)].join('\n');
+  const note = document.createElement('p');
+  note.textContent = 'Talebiniz hazır, henüz gönderilmedi. Aşağıdaki kanallardan birini seçip açılan uygulamada Gönder’e basın.';
+  const actions = document.createElement('div');
+  actions.className = 'draft-actions';
+  const wa = document.createElement('a');
+  wa.href = 'https://wa.me/905405163636?text=' + encodeURIComponent(body);
+  wa.target = '_blank';
+  wa.rel = 'noopener noreferrer';
+  wa.textContent = 'WhatsApp’ta aç';
+  const mail = document.createElement('a');
+  mail.href = 'mailto:trgokmenyilmaz@hotmail.com?cc=info@yapigucbeton.com.tr&subject=' +
+    encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+  mail.textContent = 'E-posta taslağını aç';
+  [wa, mail].forEach((link, index) => {
+    link.addEventListener('click', () => {
+      try {
+        if (localStorage.getItem('kvkk') === 'accepted' && typeof trackEvent === 'function') {
+          trackEvent('request_draft_open', 'contact', id + ':' + (index === 0 ? 'whatsapp' : 'email'), 1);
+        }
+      } catch (_) {}
+    });
+  });
+  actions.append(wa, mail);
+  status.replaceChildren(note, actions);
+  status.style.display = 'block';
+}
 function submitForm(e,id){
   e.preventDefault();
-  const form=e.target;
-  const inputs=form.querySelectorAll('input,select,textarea');
-  let body='';
-  inputs.forEach(inp=>{if(inp.value&&inp.placeholder!='ornek@email.com'){body+=inp.placeholder+': '+inp.value+'\n';}});
-  // Gizli yönlendirme
-  const mailto='mailto:trgokmenyilmaz@hotmail.com?cc=info@yapigucbeton.com.tr&subject=Yapıgüç Beton - Yeni Form Başvurusu&body='+encodeURIComponent(body);
-  window.open(mailto,'_blank');
-  const m=document.getElementById(id);
-  m.style.display='block';
-  form.reset();
-  setTimeout(()=>{m.style.display='none';},5000);
+  const kinds = { os: 'Sipariş talebi', qs: 'Fiyat teklifi talebi', cs: 'İletişim talebi', mos: 'Sipariş talebi', mqs: 'Fiyat teklifi talebi' };
+  if (kinds[id]) prepareRequestDraft(e.target, id, kinds[id]);
 }
 function toggleMenu(){const nav=document.querySelector('nav');if(nav.style.display==='flex'){nav.removeAttribute('style');}else{Object.assign(nav.style,{display:'flex',flexDirection:'column',position:'absolute',top:'86px',left:'0',right:'0',background:'#fff',padding:'16px',boxShadow:'0 8px 24px rgba(0,0,0,.12)',zIndex:'999'});}}
 document.querySelectorAll('a[href^="#"]').forEach(a=>{a.addEventListener('click',function(e){const t=document.querySelector(this.getAttribute('href'));if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth',block:'start'});}});});
@@ -1836,12 +1879,13 @@ document.querySelectorAll('a[href^="#"]').forEach(a=>{a.addEventListener('click'
     <button onclick="closeCallback()" style="position:absolute;top:14px;right:14px;background:#f3f4f6;border:none;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:16px">✕</button>
     <h3 style="font-size:18px;font-weight:800;color:#111;margin-bottom:6px"><i class="fas fa-phone-alt" style="color:#c0001a;margin-right:8px"></i>Sizi Arayalım!</h3>
     <p style="font-size:13px;color:#6b7280;margin-bottom:20px">Numaranızı bırakın, en kısa sürede sizi arayalım.</p>
-    <div id="cb-success" style="display:none;background:#d1fae5;border-radius:8px;padding:12px;color:#065f46;font-weight:600;margin-bottom:14px;font-size:13px"><i class="fas fa-check-circle"></i> Talebiniz alındı! En kısa sürede arayacağız.</div>
-    <form onsubmit="submitCallback(event)">
+    <p class="draft-help">Geri arama talebinizin ulaşması için hazırlanan mesajı WhatsApp veya e-posta uygulamanızda gönderin.</p>
+    <div id="cb-success" role="status" aria-live="polite" style="display:none;background:#fff7ed;border:1px solid #fdba74;border-radius:8px;padding:12px;color:#7c2d12;font-weight:600;margin-bottom:14px;font-size:13px"></div>
+    <form data-draft-status="cb-success" onsubmit="submitCallback(event)">
       <div style="margin-bottom:12px"><label style="font-size:12px;font-weight:600;color:#111;display:block;margin-bottom:4px">Ad Soyad *</label><input required placeholder="Adınız" style="width:100%;padding:10px 12px;border:1.5px solid #d1d5db;border-radius:7px;font-size:13px;outline:none"/></div>
       <div style="margin-bottom:12px"><label style="font-size:12px;font-weight:600;color:#111;display:block;margin-bottom:4px">Telefon *</label><input required type="tel" placeholder="05XX XXX XX XX" style="width:100%;padding:10px 12px;border:1.5px solid #d1d5db;border-radius:7px;font-size:13px;outline:none"/></div>
       <div style="margin-bottom:16px"><label style="font-size:12px;font-weight:600;color:#111;display:block;margin-bottom:4px">Uygun Saat</label><select style="width:100%;padding:10px 12px;border:1.5px solid #d1d5db;border-radius:7px;font-size:13px;outline:none"><option>08:00 - 10:00</option><option>10:00 - 12:00</option><option>12:00 - 14:00</option><option>14:00 - 16:00</option><option>16:00 - 19:00</option></select></div>
-      <button type="submit" style="width:100%;background:#c0001a;color:#fff;padding:12px;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer">📞 Geri Arama İste</button>
+      <button type="submit" style="width:100%;background:#c0001a;color:#fff;padding:12px;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer">📞 Geri Arama Talebini Hazırla</button>
     </form>
   </div>
 </div>
